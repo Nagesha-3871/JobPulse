@@ -1,0 +1,15 @@
+{
+  "name": "JobPulse — Job Application Tracker",
+  "short_name": "JobPulse",
+  "description": "Free offline job application tracker with visual pipeline and progress stats.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f7fb",
+  "theme_color": "#4f46e5",
+  "categories": ["productivity", "business"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

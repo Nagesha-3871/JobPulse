@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#4f46e5" />
+<meta name="description" content="JobPulse — free offline job application tracker with visual pipeline and progress stats." />
+<title>JobPulse — Job Application Tracker</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icons/icon.svg" />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1>JobPulse</h1>
+        <p>Offline job application tracker</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="installBtn" type="button" class="btn btn-primary btn-sm hidden">Install app</button>
+      <!-- Place your built JobPulse.apk next to index.html and this link will work -->
+      <a id="apkBtn" href="JobPulse.apk" download class="btn btn-ghost btn-sm hidden">⬇ Download APK</a>
+      <button id="exportBtn" type="button" class="btn btn-ghost btn-sm">Export</button>
+      <label class="btn btn-ghost btn-sm" for="importInput">Import</label>
+      <input id="importInput" type="file" accept="application/json,.json" hidden />
+      <button id="demoBtn" type="button" class="btn btn-ghost btn-sm">Demo</button>
+      <button id="clearBtn" type="button" class="btn btn-ghost btn-sm is-danger">Clear</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="stats" class="stats" aria-label="Statistics"></section>
+    <div id="distribution" class="distribution" aria-hidden="true"></div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 id="formTitle">Add an application</h2>
+        <button id="cancelEdit" type="button" class="btn btn-ghost btn-sm hidden">Cancel edit</button>
+      </div>
+
+      <form id="appForm" autocomplete="off" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="company">Company <span class="req">*</span></label>
+            <input id="company" name="company" type="text" maxlength="80" required placeholder="e.g. Infosys" />
+          </div>
+          <div class="field">
+            <label for="role">Role <span class="req">*</span></label>
+            <input id="role" name="role" type="text" maxlength="80" required placeholder="e.g. Frontend Developer" />
+          </div>
+          <div class="field">
+            <label for="date">Date applied <span class="req">*</span></label>
+            <input id="date" name="date" type="date" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Progress</label>
+          <div class="segmented" role="radiogroup" aria-label="Is this application progressing?">
+            <label class="seg-option">
+              <input type="radio" name="progress" value="yes" checked />
+              <span>✅ Yes — moving forward</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="progress" value="no" />
+              <span>⛔ No — closed</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="progressYesPanel" class="panel">
+          <div class="form-grid">
+            <div class="field">
+              <label for="stage">Current stage</label>
+              <select id="stage" name="stage">
+                <option value="Applied">Applied — waiting for response</option>
+                <option value="Interview">Interview — in process</option>
+                <option value="Offer">Offer — received 🎉</option>
+              </select>
+            </div>
+            <div class="field span-2">
+              <label for="details">Further details</label>
+              <textarea id="details" name="details" rows="2" maxlength="500"
+                placeholder="Interview round, recruiter contact, next steps, salary…"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div id="progressNoPanel" class="panel" hidden>
+          <div class="form-grid">
+            <div class="field">
+              <label for="outcome">Outcome</label>
+              <select id="outcome" name="outcome">
+                <option value="Rejected">Rejected</option>
+                <option value="Withdrawn">Deleted / Withdrawn</option>
+              </select>
+            </div>
+            <div class="field span-2">
+              <label for="reason">Reason / notes</label>
+              <textarea id="reason" name="reason" rows="2" maxlength="500"
+                placeholder="Feedback received, why the role closed…"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button id="submitBtn" type="submit" class="btn btn-primary">Add application</button>
+          <p class="hint">Saved automatically on this device · works offline</p>
+        </div>
+      </form>
+    </section>
+
+    <section class="toolbar">
+      <div class="toolbar-left">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+          </svg>
+          <input id="search" type="search" placeholder="Search company, role or notes…" aria-label="Search" />
+        </div>
+        <select id="sort" class="select-sm" aria-label="Sort">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="company">Company A–Z</option>
+        </select>
+      </div>
+      <div id="viewToggle" class="view-toggle" role="tablist" aria-label="View"></div>
+    </section>
+
+    <section id="filters" class="filters" aria-label="Filter"></section>
+
+    <section id="pipelineView" class="board" aria-label="Pipeline board"></section>
+    <section id="listView" class="hidden" aria-label="List"></section>
+  </main>
+
+  <footer class="footer">JobPulse · Free &amp; offline · Your data never leaves this browser</footer>
+</div>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h3 id="modalTitle"></h3>
+        <p id="modalSubtitle"></p>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">✕</button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+    <div class="modal-actions">
+      <button id="modalEdit" type="button" class="btn btn-primary btn-sm">Edit</button>
+      <button id="modalDelete" type="button" class="btn btn-ghost btn-sm is-danger">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/app.js" defer></script>
+</body>
+</html>
